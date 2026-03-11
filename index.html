@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全齡 BMI 智能分析儀</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #eef2ff 0%, #e0e7ff 50%, #d1fae5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Sans TC', sans-serif;
+            padding: 2rem 1rem;
+            color: #1e293b;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        }
+
+        .input-focus-effect:focus {
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .radio-tile {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input[type="radio"]:checked + .radio-tile {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            border-color: var(--primary);
+        }
+
+        .tab-btn {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 20%;
+            width: 60%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .bmi-gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-animate {
+            animation: slideIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card w-full max-w-lg p-8 md:p-10">
+        <!-- 標題區 -->
+        <div class="text-center mb-8">
+            <div class="inline-block p-3 bg-indigo-100 rounded-2xl mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-black tracking-tight text-gray-900">全齡 BMI 智能分析</h1>
+            <p class="text-gray-500 mt-2 font-medium">專業、精準的體態生理指標評估</p>
+        </div>
+
+        <div class="space-y-6">
+            <!-- 性別選擇 -->
+            <div class="grid grid-cols-2 gap-4">
+                <label class="cursor-pointer">
+                    <input type="radio" name="gender" value="male" class="sr-only" checked>
+                    <div class="radio-tile flex items-center justify-center h-14 border-2 border-gray-100 rounded-2xl font-bold text-gray-600 bg-white hover:bg-gray-50">
+                        <span class="mr-2">♂</span> 男性
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="gender" value="female" class="sr-only">
+                    <div class="radio-tile flex items-center justify-center h-14 border-2 border-gray-100 rounded-2xl font-bold text-gray-600 bg-white hover:bg-gray-50">
+                        <span class="mr-2">♀</span> 女性
+                    </div>
+                </label>
+            </div>
+
+            <!-- 輸入數值 -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-500 ml-1">年齡 (歲)</label>
+                    <input type="number" id="age" value="25" class="w-full h-14 text-center font-bold text-lg bg-white border border-gray-100 rounded-2xl outline-none input-focus-effect transition-all">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-500 ml-1">身高 (cm)</label>
+                    <input type="number" id="height" placeholder="175" class="w-full h-14 text-center font-bold text-lg bg-white border border-gray-100 rounded-2xl outline-none input-focus-effect transition-all">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-500 ml-1">體重 (kg)</label>
+                    <input type="number" id="weight" placeholder="70" class="w-full h-14 text-center font-bold text-lg bg-white border border-gray-100 rounded-2xl outline-none input-focus-effect transition-all">
+                </div>
+            </div>
+
+            <button onclick="calculateBMI()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-2xl shadow-xl shadow-indigo-200 transition-all active:scale-[0.98] flex items-center justify-center text-lg">
+                計算健康指數
+            </button>
+
+            <!-- 結果顯示 (加上動畫) -->
+            <div id="result-container" class="hidden result-animate bg-white/50 border border-white p-6 rounded-3xl shadow-inner text-center">
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">BMI 數值</p>
+                <div id="bmi-value" class="bmi-gradient-text text-6xl font-black mb-4">--</div>
+                <div id="bmi-status" class="inline-block px-5 py-2 rounded-full text-sm font-black mb-4 shadow-sm">
+                    未檢測
+                </div>
+                <p id="bmi-advice" class="text-gray-600 text-sm leading-relaxed font-medium bg-white/40 p-4 rounded-xl border border-white/60">
+                    --
+                </p>
+            </div>
+
+            <!-- 參考對照表 -->
+            <div class="pt-4">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-black text-gray-800">各族群參考標準</h3>
+                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl">
+                        <button onclick="switchTab('adult')" id="tab-adult" class="tab-btn active px-3 py-1 text-xs font-bold rounded-lg transition-all">成人</button>
+                        <button onclick="switchTab('elderly')" id="tab-elderly" class="tab-btn px-3 py-1 text-xs font-bold rounded-lg transition-all">銀髮族</button>
+                        <button onclick="switchTab('youth')" id="tab-youth" class="tab-btn px-3 py-1 text-xs font-bold rounded-lg transition-all">青少年</button>
+                    </div>
+                </div>
+
+                <div id="table-adult" class="ref-table animate__animated animate__fadeIn animate__faster">
+                    <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+                        <table class="w-full text-xs text-left">
+                            <tr class="bg-gray-50/50 text-gray-400 font-bold border-b border-gray-100">
+                                <th class="px-4 py-3">體態分類</th>
+                                <th class="px-4 py-3 text-right">BMI 區間</th>
+                            </tr>
+                            <tr class="border-b border-gray-50"><td class="px-4 py-3">過輕</td><td class="px-4 py-3 text-right text-blue-500 font-bold">&lt; 18.5</td></tr>
+                            <tr class="border-b border-gray-50 bg-green-50/30 text-green-600 font-bold"><td class="px-4 py-3">健康範圍</td><td class="px-4 py-3 text-right">18.5 - 24</td></tr>
+                            <tr class="border-b border-gray-50"><td class="px-4 py-3">過重</td><td class="px-4 py-3 text-right text-yellow-500 font-bold">24 - 27</td></tr>
+                            <tr><td class="px-4 py-3">肥胖</td><td class="px-4 py-3 text-right text-red-500 font-bold">≥ 27</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="table-elderly" class="ref-table hidden animate__animated animate__fadeIn animate__faster">
+                    <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+                        <table class="w-full text-xs text-left">
+                            <tr class="bg-gray-50/50 text-gray-400 font-bold border-b border-gray-100">
+                                <th class="px-4 py-3">體態分類 (65+)</th>
+                                <th class="px-4 py-3 text-right">BMI 區間</th>
+                            </tr>
+                            <tr class="border-b border-gray-50"><td class="px-4 py-3">偏瘦</td><td class="px-4 py-3 text-right text-orange-400 font-bold">&lt; 22</td></tr>
+                            <tr class="border-b border-gray-50 bg-green-50/30 text-green-600 font-bold"><td class="px-4 py-3">理想體位 (微胖長壽)</td><td class="px-4 py-3 text-right">22 - 27</td></tr>
+                            <tr><td class="px-4 py-3">過重</td><td class="px-4 py-3 text-right text-red-400 font-bold">≥ 27</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="table-youth" class="ref-table hidden animate__animated animate__fadeIn animate__faster">
+                    <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
+                        <div class="flex items-start">
+                            <span class="text-xl mr-2">💡</span>
+                            <p class="text-[11px] text-indigo-700 leading-relaxed font-medium">
+                                2-17 歲兒童與青少年正值成長期，標準依性別與年齡之百分位計算。建議對照衛生福利部之「兒童及青少年生長標準圖」以獲得最精確評估。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const age = parseInt(document.getElementById('age').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+
+            if (!age || !height || !weight || age <= 0 || height <= 0 || weight <= 0) {
+                showSimpleMessage("請確認資料輸入是否完整且正確唷！");
+                return;
+            }
+
+            const bmi = (weight / ((height / 100) ** 2)).toFixed(1);
+            
+            // 自動切換對照表分頁
+            if (age >= 65) switchTab('elderly');
+            else if (age < 18) switchTab('youth');
+            else switchTab('adult');
+
+            displayResult(bmi, age, gender);
+        }
+
+        function switchTab(type) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-white', 'text-indigo-600', 'shadow-sm');
+                btn.classList.add('text-gray-400');
+            });
+            document.querySelectorAll('.ref-table').forEach(table => table.classList.add('hidden'));
+            
+            const activeBtn = document.getElementById('tab-' + type);
+            activeBtn.classList.add('active', 'bg-white', 'text-indigo-600', 'shadow-sm');
+            activeBtn.classList.remove('text-gray-400');
+            document.getElementById('table-' + type).classList.remove('hidden');
+        }
+
+        function displayResult(bmi, age, gender) {
+            const container = document.getElementById('result-container');
+            const valueEl = document.getElementById('bmi-value');
+            const statusEl = document.getElementById('bmi-status');
+            const adviceEl = document.getElementById('bmi-advice');
+
+            container.classList.remove('hidden');
+            valueEl.innerText = bmi;
+
+            let status = "";
+            let colorClass = "";
+            let advice = "";
+
+            if (age < 18) {
+                status = "成長發育階段";
+                colorClass = "bg-purple-600 text-white";
+                advice = "「您目前處於關鍵生長期，BMI 僅為參考。建議著重於攝取充足的鈣質與蛋白質，並維持足夠的睡眠與運動量。」";
+            } else if (age >= 65) {
+                const b = parseFloat(bmi);
+                if (b < 22) { status = "體重偏輕"; colorClass = "bg-orange-500 text-white"; advice = "「高齡者稍微『微胖』更有利於健康。您的體重偏輕，建議加強營養攝取與肌力運動。」"; }
+                else if (b <= 27) { status = "理想體位"; colorClass = "bg-green-500 text-white"; advice = "「太棒了！目前的狀態非常適合長輩維持活力，請繼續保持均衡飲食與規律作息。」"; }
+                else { status = "體重過重"; colorClass = "bg-red-500 text-white"; advice = "「請留意體重對膝蓋與代謝的負擔。建議諮詢專業醫療人員，溫和調整飲食結構。」"; }
+            } else {
+                const b = parseFloat(bmi);
+                if (b < 18.5) { status = "體重過輕"; colorClass = "bg-blue-500 text-white"; advice = `「${gender === 'male' ? '帥哥' : '美女'}，體重偏輕容易免疫力較弱，建議均衡增加熱量與蛋白質攝取。」`; }
+                else if (b < 24) { status = "健康體位"; colorClass = "bg-green-500 text-white"; advice = "「完美狀態！您的 BMI 非常理想。建議持續維持規律運動，守護目前的健康體態。」"; }
+                else if (b < 27) { status = "體重過重"; colorClass = "bg-yellow-500 text-white"; advice = "「提醒您體重已超出標準範圍，建議減少精緻糖類攝取，並每週進行 150 分鐘的有氧運動。」"; }
+                else { status = "肥胖警戒"; colorClass = "bg-red-500 text-white"; advice = "「目前的指數可能對心血管造成壓力。為了健康與生活品質，建議規劃專業的健康減重計畫。」"; }
+            }
+
+            statusEl.innerText = status;
+            statusEl.className = `inline-block px-5 py-2 rounded-full text-sm font-black mb-4 shadow-sm transition-all duration-500 ${colorClass}`;
+            adviceEl.innerText = advice;
+        }
+
+        function showSimpleMessage(msg) {
+            const messageBox = document.createElement('div');
+            messageBox.className = "fixed top-10 left-1/2 -translate-x-1/2 bg-gray-900/90 backdrop-blur-md text-white px-8 py-4 rounded-2xl shadow-2xl z-50 animate__animated animate__fadeInDown";
+            messageBox.innerText = msg;
+            document.body.appendChild(messageBox);
+            setTimeout(() => {
+                messageBox.classList.replace('animate__fadeInDown', 'animate__fadeOutUp');
+                setTimeout(() => messageBox.remove(), 500);
+            }, 2500);
+        }
+
+        // 初始化預設標籤樣式
+        window.onload = () => switchTab('adult');
+    </script>
+</body>
+</html>
